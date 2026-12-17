@@ -1,0 +1,47 @@
+{# Illustrations drawn for ShieldHer. Flat shapes, site palette. #}
+
+{% macro map_tile() -%}
+<svg class="mini-map" viewBox="0 0 260 170" aria-hidden="true" focusable="false">
+  <rect width="260" height="170" fill="#EAF3EC"/>
+  <g fill="#D7EBDD">
+    <rect x="12" y="12" width="70" height="46" rx="6"/><rect x="96" y="12" width="56" height="46" rx="6"/>
+    <rect x="166" y="12" width="82" height="46" rx="6"/><rect x="12" y="82" width="70" height="76" rx="6"/>
+    <rect x="166" y="82" width="82" height="76" rx="6"/>
+  </g>
+  <rect x="96" y="82" width="56" height="76" rx="6" fill="#C7E6D2"/>
+  <path d="M0 70 H260 M89 0 V170 M159 0 V170" stroke="#FFFFFF" stroke-width="10"/>
+  <path class="route-line" d="M30 140 H89 V70 H220" fill="none" stroke="#2A1B2B" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <circle cx="30" cy="140" r="6" fill="#FFFFFF" stroke="#2A1B2B" stroke-width="3"/>
+  <circle cx="220" cy="70" r="8" fill="#FFC83D" stroke="#2A1B2B" stroke-width="4"/>
+  <circle class="map-dot" cx="0" cy="0" r="7" fill="#1C7A4B" stroke="#FFFFFF" stroke-width="3"/>
+</svg>
+{%- endmacro %}
+
+{% macro relay_phone_off() -%}
+<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+  <rect x="17" y="6" width="30" height="52" rx="6" fill="#FFFFFF" stroke="#2A1B2B" stroke-width="3"/>
+  <path d="M27 50 H37" stroke="#2A1B2B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 26 Q32 19 40 26 M27.5 30.5 Q32 27 36.5 30.5" fill="none" stroke="#9AAEA2" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="35" r="2" fill="#9AAEA2"/>
+  <path class="blink" d="M10 12 L54 52" stroke="#C4352C" stroke-width="4" stroke-linecap="round"/>
+</svg>
+{%- endmacro %}
+
+{% macro relay_server() -%}
+<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+  <rect x="8" y="14" width="48" height="40" rx="8" fill="#FFFFFF" stroke="#2A1B2B" stroke-width="3"/>
+  <circle cx="32" cy="34" r="12" fill="#FFF2CC" stroke="#2A1B2B" stroke-width="3"/>
+  <path class="clock-hand" d="M32 34 V25" stroke="#2A1B2B" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="34" r="2" fill="#2A1B2B"/>
+  <path d="M18 14 V9 M46 14 V9" stroke="#2A1B2B" stroke-width="3" stroke-linecap="round"/>
+</svg>
+{%- endmacro %}
+
+{% macro relay_phone_sms() -%}
+<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+  <rect x="17" y="6" width="30" height="52" rx="6" fill="#FFFFFF" stroke="#2A1B2B" stroke-width="3"/>
+  <path d="M27 50 H37" stroke="#2A1B2B" stroke-width="3" stroke-linecap="round"/>
+  <rect class="sms-arrive" x="21" y="16" width="22" height="14" rx="4" fill="#1C7A4B"/>
+  <path d="M25 21 H39 M25 25 H34" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+</svg>
+{%- endmacro %}

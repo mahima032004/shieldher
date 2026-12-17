@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% block title %}{% if demo %}Demo trip{% else %}Start a trip{% endif %} | {{ app_name }}{% endblock %}
+{% block body_class %}page-app{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block nav %}
+<nav class="site-nav" aria-label="Main">
+  <a class="nav-link nav-112" href="tel:112">Emergency: 112</a>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="trip wrap">
+
+  {# ---------------------------------------------------------------- setup #}
+  <section id="setup" class="setup" aria-labelledby="setup-title">
+    <h1 id="setup-title" class="page-title">{% if demo %}Demo trip{% else %}Start a trip{% endif %}</h1>
+    {% if demo %}
+    <p class="intro">Everything is filled in except the number. Add the mobile number that should get the SMS, then start. The trip is simulated: the auto drives towards India Gate and stops halfway.{% if sms_demo %} With no SMS provider connected, the messages appear on the demo inbox instead.{% endif %}</p>
+    {% else %}
+    <p class="intro">Tell {{ app_name }} where you're going and who should know. You can stop sharing at any time.</p>
+    {% endif %}
+
+    <div class="setup-grid">
+    <form id="setup-form" class="form form-card" novalidate>
+      <fieldset>
+        <legend>You</legend>
+        <label for="traveller_name">Your name</label>
+        <input id="traveller_name" name="traveller_name" autocomplete="given-name" maxlength="40" required>
+      </fieldset>
+
+      <fieldset>
+        <legend>Who should know</legend>
+        <div class="two">
+          <div>
+            <label for="contact_name">Their name</label>
+            <input id="contact_name" name="contact_name" maxlength="40" required>
+          </div>
+          <div>
+            <label for="contact_phone">Their mobile number</label>
+            <input id="contact_phone" name="contact_phone" type="tel" inputmode="tel" autocomplete="off" required aria-describedby="phone-hint">
+          </div>
+        </div>
+        <p class="hint" id="phone-hint">A 10 digit Indian number, or a number with country code.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where you're going</legend>
+        <label for="dest_label">Destination</label>
+        <div class="search-row">
+          <input id="dest_label" name="dest_label" maxlength="80" placeholder="For example: Sector 16 Metro Station" autocomplete="off" required aria-describedby="dest-hint">
+          <button type="button" class="btn" id="find-btn">Find</button>
+        </div>
+        <p class="hint" id="dest-hint">Search, or tap the map to drop the destination pin.</p>
+        <ul id="results" class="results" hidden></ul>
+        <div id="setup-map" class="map map-setup" role="application" aria-label="Map. Tap to set the destination."></div>
+        <div class="places">
+          <p id="origin-status" class="place">{{ icons.locate() }}<span>Start: not set yet</span></p>
+          <p id="dest-status" class="place">{{ icons.pin() }}<span>Destination: not set yet</span></p>
+        </div>
+        {% if not demo %}
+        <button type="button" class="btn" id="locate-btn">{{ icons.locate() }}<span>Use my current location as the start</span></button>
+        {% endif %}
+      </fieldset>
+
+      <fieldset>
+        <legend>How you're travelling</legend>
+        <div class="modes" role="radiogroup">
+          {% for key, m in modes.items() %}
+          <label class="mode"><input type="radio" name="mode" value="{{ key }}" {% if key == 'auto' %}checked{% endif %}><span>{{ {'walk':'On foot','auto':'Auto','cab':'Cab','bus':'Bus','metro':'Metro'}[key] }}</span></label>
+          {% endfor %}
+        </div>
+        <label for="expected_min">Expected time, in minutes</label>
+        <input id="expected_min" name="expected_min" type="number" inputmode="numeric" min="5" max="600" step="1" aria-describedby="eta-hint">
+        <p class="hint" id="eta-hint">Set both places and {{ app_name }} estimates this. Change it if you know your route better.</p>
+      </fieldset>
+
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-wide" id="start-btn">Start trip</button>
+      <p class="hint">Starting sends your contact an SMS with your live status link. Keep this page open until you reach.</p>
+    </form>
+
+    <aside class="setup-aside" aria-label="Before you start">
+      <div class="aside-card panel-butter">
+        <h2>Before you start</h2>
+        <ul class="tips">
+          <li>Tell your contact you've added them, so an SMS from {{ app_name }} doesn't surprise them.</li>
+          <li>Keep this page open with the screen on until you reach. {{ app_name }} only knows where you are while it's open.</li>
+          <li>Check your battery. If your phone dies, your contact gets an alert after the trip goes quiet.</li>
+        </ul>
+      </div>
+      <div class="aside-card panel-sky">
+        <h2>If something feels wrong</h2>
+        <p>Press I need help on the trip screen. It alerts your contact straight away. For immediate danger, call <a href="tel:112">112</a>.</p>
+      </div>
+    </aside>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------------- live trip #}
+  <section id="live" class="live" hidden aria-labelledby="live-title">
+    <div class="live-side">
+      <div id="status" class="status s-active" aria-live="polite">
+        <h1 id="live-title" class="status-title">On the way</h1>
+        <p id="live-sub" class="status-sub"></p>
+      </div>
+
+      <div id="offline" class="banner banner-offline" hidden>
+        <h2>No internet on this phone</h2>
+        <p id="offline-text"></p>
+        <div class="banner-actions">
+          <a class="btn btn-danger" id="sms-self" href="#">Text your contact from this phone</a>
+          <a class="btn" href="tel:112">Call 112</a>
+        </div>
+      </div>
+
+      <div id="alert-panel" class="banner banner-alert" hidden>
+        <h2 id="alert-title">Alert sent</h2>
+        <p id="alert-text"></p>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-safe" id="safe-after">I'm safe now</button>
+          <a class="btn" href="tel:112">Call 112</a>
+        </div>
+      </div>
+
+      <dl class="facts">
+        <div><dt>Going to</dt><dd id="f-dest"></dd></div>
+        <div><dt>Expected by</dt><dd id="f-eta"></dd></div>
+        <div><dt>Last update sent</dt><dd id="f-seen"></dd></div>
+        <div><dt>Connection</dt><dd id="f-conn">Online</dd></div>
+      </dl>
+
+      <div class="live-actions" id="live-actions">
+        <button type="button" class="btn btn-danger btn-wide" id="help-btn">I need help</button>
+        <button type="button" class="btn btn-wide" id="arrived-btn">I've reached</button>
+        <button type="button" class="btn btn-quiet" id="end-btn">Stop sharing this trip</button>
+      </div>
+
+      <div class="closed-actions" id="closed-actions" hidden>
+        <a class="btn btn-primary" href="{{ url_for('trip_app') }}" id="new-trip">Start another trip</a>
+      </div>
+
+      <div class="share">
+        <h2>What your contact sees</h2>
+        <p><a id="contact-link" href="#" target="_blank" rel="noopener">Open the live status page</a></p>
+        {% if sms_demo %}<p><a id="inbox-link" href="#" target="_blank" rel="noopener">Open the demo SMS inbox</a></p>{% endif %}
+      </div>
+
+      {% if demo %}
+      <div class="demo-panel" id="demo-panel">
+        <h2>Demo controls</h2>
+        <p class="hint" id="demo-hint">The auto is driving. It stops by itself halfway.</p>
+        <div class="demo-buttons">
+          <button type="button" class="btn" id="d-move">Stop the auto</button>
+          <button type="button" class="btn" id="d-wrong">Drive the wrong way</button>
+          <button type="button" class="btn" id="d-net" aria-pressed="false">Cut this page's internet</button>
+        </div>
+        <p class="hint">Switching off Wi-Fi on this device works the same way.</p>
+      </div>
+      {% endif %}
+
+      <div class="timeline-wrap">
+        <h2>Trip log</h2>
+        <ol id="timeline" class="timeline"></ol>
+      </div>
+    </div>
+    <div id="live-map" class="map map-live" role="img" aria-label="Map of your trip"></div>
+  </section>
+
+  <dialog id="check" class="check" aria-labelledby="check-title" aria-describedby="check-why">
+    <h2 id="check-title">Are you safe?</h2>
+    <p id="check-why" class="check-why"></p>
+    <div class="countdown" aria-hidden="true"><span id="check-bar"></span></div>
+    <p id="check-count" class="check-count"></p>
+    <div class="check-actions">
+      <button type="button" class="btn btn-safe btn-big" id="safe-btn">I'm safe</button>
+      <button type="button" class="btn btn-danger btn-big" id="check-help-btn">I need help</button>
+    </div>
+    <p id="check-offline" class="check-offline" hidden></p>
+    {% if demo %}
+    <button type="button" class="btn btn-quiet demo-dlg" id="d-net-dlg">Demo: cut this page's internet</button>
+    {% endif %}
+  </dialog>
+</div>
+
+<script type="application/json" id="cfg">{{ {
+  "demo": demo,
+  "smsDemo": sms_demo,
+  "appName": app_name,
+  "demoTrip": {
+    "traveller_name": "Ananya",
+    "contact_name": "Maa",
+    "dest_label": "India Gate",
+    "origin": [28.6315, 77.2167],
+    "origin_label": "Connaught Place",
+    "dest": [28.6129, 77.2295]
+  }
+} | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

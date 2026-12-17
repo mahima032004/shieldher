@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: shieldher
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 60 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SMS_PROVIDER
+        value: demo

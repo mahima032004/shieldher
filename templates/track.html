@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ j.traveller_name }}'s trip | {{ app_name }}{% endblock %}
+{% block description %}Live status of {{ j.traveller_name }}'s trip, shared with you through {{ app_name }}.{% endblock %}
+{% block body_class %}page-track{% endblock %}
+{% block head_extra %}
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block nav %}
+<nav class="site-nav" aria-label="Main">
+  <a class="nav-link nav-112" href="tel:112">Emergency: 112</a>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="track wrap">
+  <div class="track-side">
+    <div id="t-status" class="status s-active" aria-live="polite">
+      <h1 id="t-title" class="status-title">{{ j.traveller_name }} is on the way</h1>
+      <p id="t-sub" class="status-sub">Loading the latest status.</p>
+    </div>
+
+    <div id="t-alert" class="banner banner-alert" hidden>
+      <h2>What to do now</h2>
+      <ol class="steps">
+        <li>Call {{ j.traveller_name }}.</li>
+        <li>If {{ j.traveller_name }} doesn't pick up, open the last location and check with people near it.</li>
+        <li>If you think {{ j.traveller_name }} is in danger, call 112 and share the location.</li>
+      </ol>
+      <div class="banner-actions">
+        <a class="btn btn-danger" href="tel:112">Call 112</a>
+        <a class="btn" id="t-maps" href="#" target="_blank" rel="noopener">Open last location</a>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <div><dt>Going to</dt><dd id="t-dest">{{ j.dest_label }}</dd></div>
+      <div><dt>Expected by</dt><dd id="t-eta"></dd></div>
+      <div><dt>Last location from</dt><dd id="t-fix"></dd></div>
+      <div><dt>Started</dt><dd id="t-start"></dd></div>
+    </dl>
+
+    <p class="hint" id="t-updated">This page refreshes every few seconds.</p>
+    <p class="hint" id="t-error" role="alert" hidden></p>
+
+    {% if sms_demo %}
+    <p class="demo-inline">Demo setup: <a href="{{ url_for('inbox', token=token) }}" target="_blank" rel="noopener">see the SMS messages for this trip</a>.</p>
+    {% endif %}
+
+    <div class="timeline-wrap">
+      <h2>Trip log</h2>
+      <ol id="t-timeline" class="timeline"></ol>
+    </div>
+  </div>
+  <div id="t-map" class="map map-live" role="img" aria-label="Map of the trip"></div>
+</div>
+<script type="application/json" id="cfg">{{ {"token": token, "name": j.traveller_name} | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/track.js') }}"></script>
+{% endblock %}

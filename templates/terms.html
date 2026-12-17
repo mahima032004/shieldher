@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Terms and conditions | {{ app_name }}{% endblock %}
+{% block content %}
+<article class="wrap prose">
+  <h1 class="page-title">Terms and conditions</h1>
+  {% if policy_updated %}<p class="hint">Last updated: {{ policy_updated }}</p>{% endif %}
+
+  <p>By starting a trip on {{ app_name }}, you agree to these terms.</p>
+
+  <h2>{{ app_name }} is not an emergency service</h2>
+  <p>{{ app_name }} does not contact the police, an ambulance or any emergency service. If you are in danger, call <a href="tel:112">112</a>. Never wait for {{ app_name }} to act when you can call for help yourself.</p>
+
+  <h2>What we can't promise</h2>
+  <ul>
+    <li>SMS delivery depends on the SMS provider and the mobile network. Messages can be delayed or fail.</li>
+    <li>Phone location can be wrong by tens of metres or more, especially indoors and underground.</li>
+    <li>The trip page has to stay open for {{ app_name }} to receive your location. If your browser closes or your phone sleeps, {{ app_name }} only knows your last location.</li>
+    <li>The website or its server can be unavailable. If it is down, no alerts are sent.</li>
+  </ul>
+  <p>{{ app_name }} is provided as it is, free of charge, without any warranty. To the extent the law allows, we are not liable for any loss or harm caused by a message that was late, wrong or not sent.</p>
+
+  <h2>Using it fairly</h2>
+  <ul>
+    <li>Only start trips for yourself, on your own phone.</li>
+    <li>Only add a contact who has agreed to receive these messages.</li>
+    <li>Don't use {{ app_name }} to track anyone, send false alerts on purpose, or send messages to people who haven't agreed to them.</li>
+  </ul>
+  <p>We can stop a trip or block use of the service if these terms are broken.</p>
+
+  <h2>Your data</h2>
+  <p>How we handle your data is explained in the <a href="{{ url_for('privacy') }}">privacy policy</a>.</p>
+
+  <h2>Changes and law</h2>
+  <p>We may update these terms. The version on this page is the one that applies. These terms are governed by the laws of India.</p>
+</article>
+{% endblock %}

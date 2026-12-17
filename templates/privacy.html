@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Privacy policy | {{ app_name }}{% endblock %}
+{% block content %}
+<article class="wrap prose">
+  <h1 class="page-title">Privacy policy</h1>
+  {% if policy_updated %}<p class="hint">Last updated: {{ policy_updated }}</p>{% endif %}
+
+  <p>{{ app_name }} exists to tell one person you trust when something seems wrong during a trip. This page explains what that takes, in plain words.</p>
+
+  <h2>What we collect</h2>
+  <p>Only when you start a trip, and only until it ends:</p>
+  <ul>
+    <li>Your name, as you type it.</li>
+    <li>Your contact's name and mobile number.</li>
+    <li>The name and map position of your destination, and your starting point.</li>
+    <li>Your phone's location every few seconds while the trip page is open, with its accuracy.</li>
+    <li>A log of what happened on the trip: safety checks, your answers, alerts, and the text of each SMS sent.</li>
+  </ul>
+  <p>We don't ask for an account, an email address or your own phone number. We don't use cookies, ads or analytics. Your browser keeps a trip ID and a private key in its local storage so the trip page can reconnect if you reload it.</p>
+
+  <h2>How it is used</h2>
+  <ul>
+    <li>To send your contact SMS messages: when you start, if you need help or don't answer a safety check, when you check in as safe after an alert, and when you reach or stop sharing.</li>
+    <li>To show your contact a live status page with your last location and the trip log. Anyone with that page's link can see it, so share it only with your contact.</li>
+    <li>To decide when to ask if you're safe, using your movement, your direction and the time.</li>
+  </ul>
+  <p>We don't sell your data or use it for anything else.</p>
+
+  <h2>Who else sees it</h2>
+  <ul>
+    <li><strong>The SMS provider</strong>, if one is connected, receives your contact's number and the message text so it can deliver the SMS.</li>
+    <li><strong>Unsplash</strong> serves some photos on the home page. Their image server sees your IP address when the page loads.</li>
+    <li><strong>OpenStreetMap</strong> serves the map images and the place search. Their servers see your IP address, the map area you view, and any place name you search for.</li>
+    <li><strong>The hosting provider</strong> that runs this website stores the data on its servers.</li>
+  </ul>
+
+  <h2>Your contact's number</h2>
+  <p>Only add someone who has agreed to receive these messages from you. Their number is used for this trip only.</p>
+
+  <h2>How long we keep it</h2>
+  <p>Every trip, including its locations and SMS log, is deleted automatically {{ retention_days }} days after it starts.</p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>You can stop sharing a trip at any time from the trip page. Location stops being collected immediately.</li>
+    <li>You can ask for a trip to be deleted before the {{ retention_days }} days are up. Send the date and time of the trip and your contact's name to <a href="mailto:{{ privacy_contact }}">{{ privacy_contact }}</a>.</li>
+  </ul>
+  <p>If you're in India, the Digital Personal Data Protection Act, 2023 gives you rights over your personal data, including access, correction and erasure. Write to the address above to use them.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page.</p>
+</article>
+{% endblock %}

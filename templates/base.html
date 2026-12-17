@@ -1,0 +1,51 @@
+{% import "_icons.html" as icons %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ app_name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ app_name }} checks on you during a trip and texts someone you trust if you don't answer.{% endblock %}">
+<meta name="theme-color" content="#FFFAFB">
+<link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ url_for('favicon') }}" sizes="48x48">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+{% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+{% if sms_demo %}
+<p class="demo-note">Demo setup: no SMS provider is connected yet, so messages appear on a demo inbox page instead of being sent.</p>
+{% endif %}
+<div class="head-band">
+<header class="site-head">
+  <a class="brand" href="{{ url_for('landing') }}">{{ icons.mark(26) }}<span>{{ app_name }}</span></a>
+  {% block nav %}
+  <nav class="site-nav" aria-label="Main">
+    <a class="nav-link" href="{{ url_for('landing') }}#how">How it works</a>
+    <a class="nav-link" href="{{ url_for('landing') }}#offline">When internet drops</a>
+    <a class="btn btn-primary btn-small" href="{{ url_for('trip_app') }}">Start a trip</a>
+  </nav>
+  {% endblock %}
+</header>
+</div>
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+{% block footer %}
+<footer class="site-foot">
+  <div class="foot-inner">
+    <a class="brand brand-foot" href="{{ url_for('landing') }}">{{ icons.mark(22) }}<span>{{ app_name }}</span></a>
+    <p class="foot-emergency">In an emergency in India, call <a href="tel:112">112</a>.</p>
+    <nav class="foot-links" aria-label="Legal">
+      <a href="{{ url_for('privacy') }}">Privacy policy</a>
+      <a href="{{ url_for('terms') }}">Terms and conditions</a>
+    </nav>
+    <p class="foot-credit">Made by {{ maker_name }}. For suggestions, bugs or to contribute: <a href="mailto:{{ maker_email }}?subject={{ app_name | urlencode }}">{{ maker_email }}</a> or <a href="{{ maker_github }}" rel="noopener">GitHub</a>.</p>
+  </div>
+</footer>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}SMS to {{ j.contact_name }} | {{ app_name }}{% endblock %}
+{% block body_class %}page-inbox{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="inbox wrap">
+  <div class="inbox-text">
+    <h1 class="page-title">Messages to {{ j.contact_name }}</h1>
+    <p id="i-note" class="intro">
+      {% if sms_demo %}No SMS provider is connected, so nothing is sent to a real phone. These are the exact messages {{ app_name }} would send, shown as they happen.{% else %}These messages were handed to the SMS provider. Delivery to the phone is up to the mobile network.{% endif %}
+    </p>
+    <p><a href="{{ url_for('track', token=token) }}" target="_blank" rel="noopener">Open the live status page</a></p>
+  </div>
+  <div class="phone phone-inbox">
+    <div class="phone-top">
+      <span class="phone-sender">{{ app_name }}</span>
+      <span class="phone-kind">To {{ j.contact_name }}</span>
+    </div>
+    <ol id="i-thread" class="thread thread-live" aria-live="polite"></ol>
+    <p id="i-empty" class="thread-empty">No messages yet.</p>
+  </div>
+</div>
+<script type="application/json" id="cfg">{{ {"token": token} | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/inbox.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% import "_icons.html" as icons %}
+{% import "_art.html" as art %}
+{% block title %}{{ app_name }}: trip check-ins that text someone you trust{% endblock %}
+{% block body_class %}page-landing{% endblock %}
+{% block content %}
+
+<section class="hero-band">
+  <div class="hero wrap">
+    <div class="hero-text">
+      <h1 class="hero-brand">{{ app_name }}</h1>
+      <p class="hero-hindi" lang="hi">पहुँच गई?</p>
+      <p class="lead">The question your family asks after every trip. {{ app_name }} asks it during the trip, and texts the person you trust if you don't answer.</p>
+      <ul class="hero-points">
+        <li>Safety check when you stop, go off route or run late</li>
+        <li>SMS alert to one trusted person, even if your internet drops</li>
+        <li>Live trip status they can open on any phone</li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn-primary" href="{{ url_for('trip_app') }}">Start a trip</a>
+        <a class="btn btn-light" href="{{ url_for('trip_app', demo=1) }}">Run the demo trip</a>
+      </div>
+      <p class="hero-small">Works in your phone's browser. Nothing to install.</p>
+    </div>
+
+    <div class="hero-phones" role="img" aria-label="Two phones showing {{ app_name }}: a safety check asking Are you safe, and the alert SMS your contact receives.">
+      <div class="blob" aria-hidden="true"></div>
+      <div class="float float-a" aria-hidden="true">
+        <div class="phone3d phone-a">
+          <div class="island"></div>
+          <div class="pscreen">
+            <div class="pbar"><span>{{ ex.check_clock }}</span><span>{{ app_name }}</span></div>
+            <div class="ds-status s-yellow"><strong>Checking on you</strong><span>{{ ex.check_reason }}.</span></div>
+            <div class="ds-dialog">
+              <strong class="ds-dialog-title">Are you safe?</strong>
+              <span class="ds-muted">{{ ex.check_reason }}.</span>
+              <div class="ds-count"><span></span></div>
+              <span class="ds-small">If you don't answer, {{ ex.contact }} gets an SMS at {{ ex.deadline }}.</span>
+              <div class="ds-btn ds-green">I'm safe</div>
+              <div class="ds-btn ds-red">I need help</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="float float-b" aria-hidden="true">
+        <div class="phone3d phone-b">
+          <div class="island"></div>
+          <div class="pscreen">
+            <div class="pbar"><span>{{ ex.alert_clock }}</span><span>Messages</span></div>
+            <div class="ds-thread-head"><strong>{{ app_name }}</strong><span>Text message to {{ ex.contact }}</span></div>
+            <div class="ds-bubble ds-bubble-old">{{ ex.started_sms }}<em>{{ ex.started_clock }}</em></div>
+            <div class="ds-bubble ds-bubble-new">{{ ex.alert_sms }}<em>{{ ex.alert_clock }}</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ride wrap" aria-labelledby="ride-title">
+  <figure class="ride-photo" data-reveal>
+    <div class="ride-frame">
+      <img src="{{ feature.src }}" alt="{{ feature.alt }}" width="900" height="1100" loading="lazy" data-photo>
+      <div class="ride-toast" aria-hidden="true">
+        <div class="toast-head">{{ icons.mark(16) }}<strong>{{ app_name }}</strong><span>{{ ex.arrived_clock }}</span></div>
+        <p>{{ ex.arrived_sms }}</p>
+      </div>
+    </div>
+  </figure>
+  <div class="ride-text" data-reveal>
+    <h2 id="ride-title">For the ride home, and every ride before it</h2>
+    <p>Most trips end with the same call from home: pahunch gayi? Until then, someone is checking the time and guessing.</p>
+    <p>{{ app_name }} sends that update for you. When you reach, {{ ex.contact }} gets a short SMS. If something looks wrong on the way, {{ app_name }} asks you first, and only texts {{ ex.contact }} if you don't answer.</p>
+    <ul class="ride-list">
+      <li>No app for your contact to install. A normal SMS and a link.</li>
+      <li>You choose who knows, one trip at a time.</li>
+      <li>Sharing stops the moment you reach or end the trip.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="trips wrap" aria-labelledby="trips-title">
+  <div class="section-head" data-reveal>
+    <h2 id="trips-title">Made for the trips you take every day</h2>
+    <p class="section-sub">One trip, one trusted person. Nothing keeps running after you reach.</p>
+  </div>
+  <div class="trip-cards">
+    {% for c in cards %}
+    <article class="trip-card tc-{{ loop.index }}" data-reveal>
+      <img class="trip-photo" src="{{ c.src }}" alt="{{ c.alt }}" width="900" height="675" loading="lazy" data-photo>
+      <div class="trip-card-body">
+        <h3>{{ c.title }}</h3>
+        <p>{{ c.text }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel panel-blush" id="how" aria-labelledby="how-title">
+  <div class="panel-inner walk" data-walk>
+    <div class="walk-text">
+      <h2 id="how-title">What happens on a trip</h2>
+      <p class="section-sub">Tap a step to see that screen.</p>
+      <ol class="walk-steps" role="tablist" aria-label="Trip steps">
+        <li role="presentation">
+          <button type="button" role="tab" id="tab-1" aria-controls="scr-1" aria-selected="true" class="walk-step is-active" data-step>
+            <span class="walk-num">1</span>
+            <span class="walk-copy"><strong>You start a trip</strong><span>Pick where you're going and one person to tell. They get an SMS with a link to your live status.</span></span>
+            <span class="walk-bar" aria-hidden="true"><span></span></span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" role="tab" id="tab-2" aria-controls="scr-2" aria-selected="false" class="walk-step" data-step>
+            <span class="walk-num">2</span>
+            <span class="walk-copy"><strong>It checks on you</strong><span>If you stop moving, go the wrong way or run late, it asks if you're safe. One tap says you are.</span></span>
+            <span class="walk-bar" aria-hidden="true"><span></span></span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" role="tab" id="tab-3" aria-controls="scr-3" aria-selected="false" class="walk-step" data-step>
+            <span class="walk-num">3</span>
+            <span class="walk-copy"><strong>Your internet can drop</strong><span>The server keeps the trip clock, so it doesn't need your phone to act.</span></span>
+            <span class="walk-bar" aria-hidden="true"><span></span></span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" role="tab" id="tab-4" aria-controls="scr-4" aria-selected="false" class="walk-step" data-step>
+            <span class="walk-num">4</span>
+            <span class="walk-copy"><strong>{{ ex.contact }} gets the alert</strong><span>An SMS with your last location. If you check in later, a follow-up says you're safe.</span></span>
+            <span class="walk-bar" aria-hidden="true"><span></span></span>
+          </button>
+        </li>
+      </ol>
+    </div>
+
+    <div class="walk-phone">
+      <div class="device">
+        <div class="device-bar"><span>{{ app_name }}</span><span class="device-notch"></span><span data-device-clock>{{ ex.started_clock }}</span></div>
+        <div class="device-screens">
+
+          <div class="dscreen is-active" id="scr-1" role="tabpanel" aria-labelledby="tab-1" data-screen data-clock="{{ ex.started_clock }}">
+            <div class="ds-status s-green"><strong>On the way to {{ ex.dest }}</strong><span>Expected by {{ ex.eta }}</span></div>
+            {{ art.map_tile() }}
+            <div class="ds-facts"><span>Last update<br><b>just now</b></span><span>Connection<br><b>Online</b></span></div>
+            <div class="ds-btn ds-red">I need help</div>
+            <div class="ds-btn">I've reached</div>
+          </div>
+
+          <div class="dscreen" id="scr-2" role="tabpanel" aria-labelledby="tab-2" data-screen data-clock="{{ ex.check_clock }}" hidden>
+            <div class="ds-status s-yellow"><strong>Checking on you</strong><span>{{ ex.check_reason }}.</span></div>
+            <div class="ds-dialog">
+              <strong class="ds-dialog-title">Are you safe?</strong>
+              <span class="ds-muted">{{ ex.check_reason }}.</span>
+              <div class="ds-count"><span></span></div>
+              <span class="ds-small">If you don't answer, {{ ex.contact }} gets an SMS at {{ ex.deadline }}.</span>
+              <div class="ds-btn ds-green">I'm safe</div>
+              <div class="ds-btn ds-red">I need help</div>
+            </div>
+          </div>
+
+          <div class="dscreen" id="scr-3" role="tabpanel" aria-labelledby="tab-3" data-screen data-clock="{{ ex.check_clock }}" hidden>
+            <div class="ds-status s-yellow"><strong>Checking on you</strong><span>{{ ex.check_reason }}.</span></div>
+            <div class="ds-offline">
+              {{ art.relay_phone_off() }}
+              <strong>No internet on this phone</strong>
+              <span>Your safety check runs out at {{ ex.deadline }}. If you can't answer by then, {{ app_name }}'s server texts {{ ex.contact }} by itself.</span>
+              <div class="ds-btn ds-red">Text {{ ex.contact }} from this phone</div>
+            </div>
+          </div>
+
+          <div class="dscreen" id="scr-4" role="tabpanel" aria-labelledby="tab-4" data-screen data-clock="{{ ex.alert_clock }}" hidden>
+            <div class="ds-thread-head"><strong>{{ app_name }}</strong><span>Text message to {{ ex.contact }}</span></div>
+            <div class="ds-bubble ds-bubble-old">{{ ex.started_sms }}<em>{{ ex.started_clock }}</em></div>
+            <div class="ds-bubble ds-bubble-new">{{ ex.alert_sms }}<em>{{ ex.alert_clock }}</em></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel panel-sky" id="offline" aria-labelledby="offline-title">
+  <div class="panel-inner offline">
+    <div class="offline-text" data-reveal>
+      <h2 id="offline-title">When your internet drops</h2>
+      <p>Your phone doesn't decide when to raise an alert. {{ app_name }}'s server does, because it holds the trip plan and the clock.</p>
+      <p>If a safety check runs out while you're offline, or your phone stays silent longer than the trip allows (10 minutes, or 20 on the metro), the server sends the SMS itself. Your contact doesn't need internet to read it.</p>
+      <p>If you can still tap, {{ app_name }} also gives you a button to text your contact straight from your own SIM.</p>
+    </div>
+    <div class="relay" role="img" aria-label="Your phone has no internet. The server still sends an SMS to your contact's phone." data-reveal>
+      <div class="relay-node">
+        {{ art.relay_phone_off() }}
+        <strong>Your phone</strong><span>No internet</span>
+      </div>
+      <div class="relay-link relay-broken" aria-hidden="true"><span class="relay-x"></span></div>
+      <div class="relay-node relay-server">
+        {{ art.relay_server() }}
+        <strong>{{ app_name }} server</strong><span>Keeps the trip clock</span>
+      </div>
+      <div class="relay-link relay-sms" aria-hidden="true"></div>
+      <div class="relay-node relay-contact">
+        {{ art.relay_phone_sms() }}
+        <strong>{{ ex.contact }}'s phone</strong><span>Gets a normal SMS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap facts-pair" aria-label="Limits and data">
+  <div class="limits" data-reveal>
+    <h2 id="limits-title">What {{ app_name }} does not do</h2>
+    <ul class="ruled">
+      <li>It doesn't call the police or an ambulance. In an emergency, call <a href="tel:112">112</a>.</li>
+      <li>It needs the trip page open. Keep your screen on during the trip; {{ app_name }} asks your browser to stop it from sleeping where the browser allows it.</li>
+      <li>Phone location can be off by tens of metres, more indoors or underground. That's why metro trips are not checked for stops.</li>
+      <li>It isn't a way to track someone else. Only you can start your trip, and sharing ends when you reach or stop it.</li>
+    </ul>
+  </div>
+  <div class="data panel-butter" aria-labelledby="data-title" data-reveal>
+    <h2 id="data-title">Your data</h2>
+    <p>{{ app_name }} keeps your name, your contact's name and number, and your location points from the trip. Nothing is collected before you start or after you finish.</p>
+    <p>Trips are deleted automatically after {{ retention_days }} days.</p>
+    <p><a href="{{ url_for('privacy') }}">Read the privacy policy</a></p>
+  </div>
+</section>
+
+<section class="panel panel-mint" id="contribute" aria-labelledby="contribute-title">
+  <div class="panel-inner contribute" data-reveal>
+    <div>
+      <h2 id="contribute-title">Contribute, suggest, report a problem</h2>
+      <p>{{ app_name }} is built and looked after by {{ maker_name }}. If you want to contribute, have an idea that would make trips safer, or found something that doesn't work, get in touch.</p>
+    </div>
+    <ul class="contact-list">
+      <li><span>Email</span><a href="mailto:{{ maker_email }}?subject={{ app_name | urlencode }}">{{ maker_email }}</a></li>
+      <li><span>GitHub</span><a href="{{ maker_github }}" rel="noopener">github.com/{{ github_handle }}</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="cta-band" aria-labelledby="cta-title">
+  <div class="wrap" data-reveal>
+    <h2 id="cta-title">See the whole flow in about 90 seconds</h2>
+    <p>The demo trip goes from Connaught Place to India Gate by auto. It stops halfway, asks if you're safe, and if nobody answers, sends the alert. Open the contact's page on a second screen to watch it arrive.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('trip_app', demo=1) }}">Run the demo trip</a>
+      <a class="btn btn-light" href="{{ url_for('trip_app') }}">Start a real trip</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{% endblock %}
